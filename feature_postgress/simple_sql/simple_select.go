@@ -3,38 +3,35 @@ package simple_sql
 import (
 	"context"
 	"fmt"
-	"time"
 
 	"github.com/jackc/pgx/v5"
 )
 
-type Task struct {
-	Title     string
-	Completed bool
-	CreatedAt time.Time
-}
-
-func SelectRows(ctx context.Context, conn *pgx.Conn) ([]Task, error) {
+func SelectRows(ctx context.Context, conn *pgx.Conn) ([]TaskModel, error) {
 	sqlQuery := `
-	SELECT title, completed, created_at 
+	SELECT *
 	FROM public.tasks
-	ORDER BY id DESC
-
-	LIMIT $1 OFFSET $2
+	ORDER BY id ASC;
 	`
-	rows, err := conn.Query(ctx, sqlQuery, 2, 2)
+	rows, err := conn.Query(ctx, sqlQuery)
 	if err != nil {
 		return nil, err
 	}
-
 	defer rows.Close()
 
-	var tasks []Task
+	var tasks []TaskModel
 
 	for rows.Next() {
-		var t Task
+		var t TaskModel
 
-		err := rows.Scan(&t.Title, &t.Completed, &t.CreatedAt)
+		err := rows.Scan(
+			&t.ID,
+			&t.Title,
+			&t.Description,
+			&t.Completed,
+			&t.CreatedAt,
+			&t.CompletedAt,
+		)
 		if err != nil {
 			return nil, err
 		}
@@ -44,7 +41,7 @@ func SelectRows(ctx context.Context, conn *pgx.Conn) ([]Task, error) {
 	return tasks, nil
 }
 
-func PrintData(t []Task) {
+func PrintData(t []TaskModel) {
 	for i := range t {
 		fmt.Println(t[i])
 	}

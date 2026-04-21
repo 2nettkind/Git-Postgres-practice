@@ -17,7 +17,7 @@ func InsertRow(
 ) error {
 	sqlQuery := `
 	INSERT INTO public.tasks (title, description, completed, created_at)
-	VALUES ($1, $2, $3, $4)
+	VALUES ($1, $2, $3, $4);
 	`
 	_, err := conn.Exec(ctx, sqlQuery, title, description, completed, createdAt)
 

@@ -5,6 +5,7 @@ import (
 	"DB_Connection/feature_postgress/simple_sql"
 	"context"
 	"fmt"
+	"time"
 )
 
 func main() {
@@ -29,20 +30,32 @@ func main() {
 	// 	panic(err)
 	// }
 
-	// if err := simple_sql.UpdateRow(ctx, conn); err != nil {
-	// 	panic(err)
-	// }
-
 	// if err := simple_sql.DeleteRow(ctx, conn); err != nil {
 	// 	panic(err)
 	// }
 
-	rows, err := simple_sql.SelectRows(ctx, conn)
-	
+	tasks, err := simple_sql.SelectRows(ctx, conn)
 	if err != nil {
 		panic(err)
 	}
 
+	simple_sql.PrintData(tasks)
+
+	for _, task := range tasks {
+		if task.ID == 1 {
+			task.Title = "Touch Grass"
+			task.Description = "pls do it"
+			task.Completed = true
+			now := time.Now()
+			task.CompletedAt = &now
+
+			if err := simple_sql.UpdateTask(ctx, conn, task); err != nil {
+				panic(err)
+			}
+
+			break
+		}
+	}
+
 	fmt.Println("Data was successfully loaded in table!")
-	simple_sql.PrintData(rows)
 }
