@@ -1,0 +1,1 @@
+ALTER TABLE users ADD COLUMN about_yourself VARCHAR(200);
